@@ -1,23 +1,24 @@
 # Beartrap
 
-A VR horror game for the Quest browser. Small animals without legs run on their hands from a giant monster: the scorpion, or the robot with a wrench for an arm. Four places, four game modes: Hunt, Horror, Be the Monster and Sandbox. Play alone or together: up to ten headsets meet in the hall.
+A VR horror game for the Quest browser. Small animals without legs run on their hands from a giant monster: the scorpion, the robot with a wrench for an arm, or the sock puppet full of bugs. Four places, four game modes: Hunt, Horror, Be the Monster and Sandbox. Play alone or together: up to ten headsets meet in the hall.
 
 **Play it:** open https://blovely133.github.io/beartrap/ in the headset's own browser and press **Play in the headset**. It only opens in a VR headset.
 
 - In the hall, touch a statue to choose who you are, a round sign to choose the game mode and a picture to choose the map: the Old Zoo (the biggest), the School, the Forest or the Old Forest. Then jump down the hole.
 - **Together:** everybody who has the game open stands in the same hall. When one jumps down the hole, the others have eight seconds to follow; who comes later can still jump in. The computer plays whoever is missing. There are no names and no voices.
-- **Hunt** (sun): four animals, one monster. Be one of eight animals, all equally strong, or be the scorpion or the robot.
+- **Hunt** (sun): four animals, one monster. Be one of eight animals, all equally strong, or be the scorpion, the robot or the sock puppet.
 - **Horror** (moon): dark, and you are alone with it. Get three machines running and get out. It sees your lamp and hears you run; the trigger puts the lamp out. Three hits and it has you.
-- **Be the Monster** (red eyes): always in the Old Forest, dark, and ten animals with lanterns. Chance picks who is the monster, all others are survivors. Touch the scorpion or the robot to choose which one you would be. As the monster, hold the side button on a wall, a tree or a shelf and your arm digs in, so you climb and leap. Hold it on an animal to grab it, then tear it with both claws, bite it, smash it or throw it. The trigger roars, drives them out of hiding and shows you for a moment where everybody is. As a survivor, get five machines running and get out.
-- **Sandbox** (duck): in the Old Forest, the very first map. Do whatever you like. Button A or X brings a board with tools: things to throw, traps, animals, the scorpion, the robot, big and small, little weight, night, and you can be anybody.
+- **Be the Monster** (red eyes): always in the Old Forest, dark, and ten animals with lanterns. Chance picks who is the monster, all others are survivors. Touch one of the three monsters to choose which one you would be. As the monster, hold the side button on a wall, a tree or a shelf and your arm digs in, so you climb and leap. Hold it on an animal to grab it, then tear it with both claws, bite it, smash it or throw it. The trigger roars, drives them out of hiding and shows you for a moment where everybody is. As a survivor, get five machines running and get out.
+- **Sandbox** (duck): in the Old Forest, the very first map. Do whatever you like. Button A or X brings a board with tools: things to throw, traps, animals, the scorpion, the robot, the sock puppet, big and small, little weight, night, and you can be anybody.
 - Push off with your hands to move.
 - The side button picks up what lies about, cans and balls and worse. Throw it: it makes a noise where it lands, and the monster goes to look.
 - There is a lot of cartoon blood, in every mode.
 - **Animals:** hold a machine's handle with the side button and pump. Five running machines give the gates power; hold a gate's lever and get out. The side button also opens cages, helps friends up and shuts bear traps.
 - **Scorpion in the hunt:** touch an animal twice with a claw and it is down. Pick it up with the side button, carry it to a cage. The trigger puts down a bear trap.
 - **Robot:** its right arm is a wrench. It cannot grab anybody, but swing it hard and it crushes: one blow and an animal is down. The left hand grabs, and holds an animal still for the wrench.
+- **Sock puppet:** the trigger sends out its bugs. They hang on to everybody near it and weigh them down: slow, and hardly able to jump. Got them on you? Shake both hands in the air and they fall off.
 - **Skins:** touch the scorpion or the robot in the hall again and it changes its look: the scorpion has three, the robot two.
-- **Levels:** win a round for 100 points, lose one for 50. A new level opens a new monster to play as: the scorpion is there from the start, the robot opens at level 2. In the Sandbox every monster is open right away. Your level is kept in the headset's browser, so always use the same link.
+- **Levels:** win a round for 100 points, lose one for 50. A new level opens a new monster to play as: the scorpion is there from the start, the robot opens at level 2, the sock puppet at level 3. In the Sandbox every monster is open right away. Your level is kept in the headset's browser, so always use the same link.
 - The right stick turns, holding B brings you back to the hall.
 
 This repository holds the finished game as it is served. Made with [Godot Engine](https://godotengine.org/license) (MIT license) and Blender.
