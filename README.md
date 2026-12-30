@@ -9,7 +9,7 @@ A VR horror game for the Quest browser. Small animals without legs run on their 
 - **Hunt** (sun): four animals, one monster. Be one of eight animals, all equally strong, or be the scorpion or the robot.
 - **Horror** (moon): dark, and you are alone with it. Get three machines running and get out. It sees your lamp and hears you run; the trigger puts the lamp out. Three hits and it has you.
 - **Be the Monster** (red eyes): always in the Old Forest, dark, and ten animals with lanterns. Chance picks who is the monster, all others are survivors. Touch the scorpion or the robot to choose which one you would be. As the monster, hold the side button on a wall, a tree or a shelf and your arm digs in, so you climb and leap. Hold it on an animal to grab it, then tear it with both claws, bite it, smash it or throw it. The trigger roars, drives them out of hiding and shows you for a moment where everybody is. As a survivor, get five machines running and get out.
-- **Sandbox** (duck): do whatever you like. Button A or X brings a board with tools: things to throw, traps, animals, the scorpion, the robot, big and small, little weight, night, and you can be anybody.
+- **Sandbox** (duck): in the Old Forest, the very first map. Do whatever you like. Button A or X brings a board with tools: things to throw, traps, animals, the scorpion, the robot, big and small, little weight, night, and you can be anybody.
 - Push off with your hands to move.
 - The side button picks up what lies about, cans and balls and worse. Throw it: it makes a noise where it lands, and the monster goes to look.
 - There is a lot of cartoon blood, in every mode.
