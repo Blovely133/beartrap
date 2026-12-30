@@ -17,6 +17,7 @@ A VR horror game for the Quest browser. Small animals without legs run on their 
 - **Scorpion in the hunt:** touch an animal twice with a claw and it is down. Pick it up with the side button, carry it to a cage. The trigger puts down a bear trap.
 - **Robot:** its right arm is a wrench. It cannot grab anybody, but swing it hard and it crushes: one blow and an animal is down. The left hand grabs, and holds an animal still for the wrench.
 - **Skins:** touch the scorpion or the robot in the hall again and it changes its look: the scorpion has three, the robot two.
+- **Levels:** win a round for 100 points, lose one for 50. A new level opens a new monster to play as: the scorpion is there from the start, the robot opens at level 2. In the Sandbox every monster is open right away. Your level is kept in the headset's browser, so always use the same link.
 - The right stick turns, holding B brings you back to the hall.
 
 This repository holds the finished game as it is served. Made with [Godot Engine](https://godotengine.org/license) (MIT license) and Blender.
