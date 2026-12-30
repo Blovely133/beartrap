@@ -19,7 +19,9 @@ A VR horror game for the Quest browser. Small animals without legs run on their 
 - **Sock puppet:** the trigger sends out its bugs. They hang on to everybody near it and weigh them down: slow, and hardly able to jump. Got them on you? Shake both hands in the air and they fall off.
 - **Shadow:** whoever its claws kill stays in one piece. Pull the trigger next to such a body and you slip into it: you look like that animal and nobody runs from you. Pull it again and you burst out. Bodies in pieces are of no use, and a body lasts 45 seconds. Are you an animal? Look for a cold color and smoke on the back.
 - **Skins:** touch the scorpion or the robot in the hall again and it changes its look: the scorpion has three, the robot two.
+- **Things to wear:** behind you in the hall stands a rack with hats, glasses, scarves and more, free for everybody, for animals and monsters. Touch one to put it on, touch it again to take it off; the figure next to the rack shows how you look, and the others see it too.
 - **Levels:** win a round for 100 points, lose one for 50. A new level opens a new monster to play as: the scorpion is there from the start, the robot opens at level 2, the sock puppet at level 3, the shadow at level 20. In the Sandbox every monster is open right away. Your level is kept in the headset's browser, so always use the same link.
+- The steel door in the hall is for the makers of the game only.
 - The right stick turns, holding B brings you back to the hall.
 
 This repository holds the finished game as it is served. Made with [Godot Engine](https://godotengine.org/license) (MIT license) and Blender.
