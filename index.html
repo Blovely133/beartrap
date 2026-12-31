@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	box.innerHTML = '<h1>BEARTRAP</h1><div class="say"></div><div class="jaw"><div class="t a"></div><div class="t b"></div><div class="in"><div class="fill"></div></div></div><div class="tip"></div>';
 	status.append(box);
 	const $ = q => box.querySelector(q);
-	const tips = ['Push off with your hands to move.', 'New: the computer in the hall. Type a code and play only with your friends.', 'Sit still in the dark and it may walk right past you.', 'Something in your hand? Throw it. The monster goes to look.', 'Everything you own waits in your wardrobe on the left wall.', 'Hold button B and you are back in the hall.'];
+	const tips = ['Push off with your hands to move.', 'New: voice chat! Type the same code at the computer as your friends, and talk to them.', 'Sit still in the dark and it may walk right past you.', 'Something in your hand? Throw it. The monster goes to look.', 'Everything you own waits in your wardrobe on the left wall.', 'Hold button B and you are back in the hall.'];
 	let tip = Math.floor(Math.random() * tips.length), at = -1e9;
 	const draw = now => {
 		if (!box.isConnected) return;                            // the game has begun
@@ -132,6 +132,178 @@ document.addEventListener('DOMContentLoaded', () => {
 	};
 	requestAnimationFrame(draw);
 });
+</script>
+<script>
+// Voices for the private rooms: from the microphone to the server and from there to your ears. The game (scripts/voice.gd) says when, where everybody stands and
+// who is muted. The microphone is only open while you are in a private room, have not switched it off and really see the game; otherwise it is closed, not just quiet.
+// Sound travels in pieces of .04 s, 16000 numbers a second squeezed to four bits each (IMA ADPCM): [count][start, 2 bytes][step][320 bytes]. No codec of the browser is needed.
+(() => {
+	const RATE = 16000;
+	const inside = () => {                                      // runs beside the page, where sound is made
+		const LONG = 640, STEP = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767];
+		const MOVE = [-1, -1, -1, -1, 2, 4, 6, 8];
+		const next = (s, n) => {                                  // one step of the way that both sides go
+			const step = STEP[s.i]; let d = step >> 3;
+			if (n & 4) d += step; if (n & 2) d += step >> 1; if (n & 1) d += step >> 2;
+			s.v = Math.max(-32768, Math.min(32767, n & 8 ? s.v - d : s.v + d));
+			s.i = Math.max(0, Math.min(88, s.i + MOVE[n & 7]));
+			return s.v;
+		};
+		const squeeze = (x, s, count) => {
+			const b = new Uint8Array(4 + LONG / 2);
+			b[0] = count; b[1] = s.v & 255; b[2] = s.v >> 8 & 255; b[3] = s.i;
+			for (let k = 0; k < LONG; k++) {
+				let d = Math.round(Math.max(-1, Math.min(1, x[k])) * 32767) - s.v, n = 0, step = STEP[s.i];
+				if (d < 0) { n = 8; d = -d; }
+				if (d >= step) { n |= 4; d -= step; } if (d >= step >> 1) { n |= 2; d -= step >> 1; } if (d >= step >> 2) n |= 1;
+				next(s, n);
+				b[4 + (k >> 1)] |= k & 1 ? n << 4 : n;
+			}
+			return b;
+		};
+		const unfold = b => {
+			const s = { v: (b[1] | b[2] << 8) << 16 >> 16, i: Math.min(88, b[3]) }, x = new Float32Array((b.length - 4) * 2);
+			for (let k = 0; k < x.length; k++) x[k] = next(s, b[4 + (k >> 1)] >> (k & 1 ? 4 : 0) & 15) / 32768;
+			return x;
+		};
+		registerProcessor('microphone', class extends AudioWorkletProcessor {
+			constructor() { super(); this.x = new Float32Array(LONG); this.n = 0; this.s = { v: 0, i: 0 }; this.count = 0; this.calm = .004; this.left = 0; this.before = null; this.done = false; this.port.onmessage = () => { this.done = true; }; }
+			process(inputs) {
+				const x = inputs[0][0];
+				if (x) for (let k = 0; k < x.length; k++) { this.x[this.n++] = x[k]; if (this.n === LONG) { this.n = 0; this.piece(); } }
+				return !this.done;
+			}
+			piece() {                                               // only what is louder than the room around you is sent, with the moment before it
+				let e = 0; for (const v of this.x) e += v * v; e = Math.sqrt(e / LONG);
+				const talks = e > Math.max(.006, this.calm * 2.5);
+				this.calm = e < this.calm ? this.calm * .8 + e * .2 : Math.min(.05, this.calm * (this.left ? 1.002 : 1.015));
+				const was = this.left; if (talks) this.left = 14; else if (this.left) this.left--;
+				const b = squeeze(this.x, this.s, this.count = this.count + 1 & 255);
+				if (this.left) { if (!was && this.before) this.port.postMessage({ b: this.before, e: 0 }); this.port.postMessage({ b, e }); } else if (was) this.port.postMessage({ e: 0 });
+				this.before = b;
+			}
+		});
+		registerProcessor('mouth', class extends AudioWorkletProcessor {
+			constructor() {
+				super(); this.q = []; this.at = 0; this.on = false; this.need = 3; this.waits = 0; this.gone = 1e9; this.g = 0; this.v = 0; this.e = 0; this.m = 0; this.fine = 0; this.done = false;
+				this.port.onmessage = ({ data }) => {
+					if (data === 'end') { this.done = true; return; }
+					if (!this.on && !this.q.length) { this.waits = 0; if (this.gone < RATE_ * .3 && this.need < 8) this.need++; }      // it ran dry in the middle of a word: wait a little longer from now on
+					this.q.push(unfold(data));
+					if (this.q.length > 14) { this.q.splice(0, this.q.length - this.need - 1); this.at = 0; }      // the line was stuck: what is too old is left out
+				};
+			}
+			process(_, outputs) {
+				const out = outputs[0][0], L = out.length;
+				if (!this.on) {
+					this.gone += L;
+					if (this.q.length) { this.waits += L; if (this.q.length >= this.need || this.waits > this.need * LONG) { this.on = true; this.at = 0; } }
+				}
+				for (let k = 0; k < L; k++) {
+					if (this.on && this.at >= this.q[0].length) { this.q.shift(); this.at = 0; if (!this.q.length) { this.on = false; this.gone = 0; } }
+					if (this.on) { this.g = Math.min(1, this.g + .02); this.v = this.q[0][this.at++] * this.g; } else { this.g = 0; this.v *= .97; }
+					out[k] = this.v; this.e += this.v * this.v;
+				}
+				if (this.on && ++this.fine > 2500) { this.fine = 0; this.need = Math.max(3, this.need - 1); }
+				if ((this.m += L) >= 1024) { const e = Math.sqrt(this.e / this.m); if (e > .001 || this.told) { this.port.postMessage(e > .001 ? e : 0); this.told = e > .001; } this.m = 0; this.e = 0; }
+				return !this.done;
+			}
+		});
+	};
+	const source = '(' + String(inside).replace(/RATE_/g, RATE) + ')()';
+
+	let ctx = null, ready = null, out = null, line = null, joined = null, open = false, stream = null, tap = null, busy = 0, turns = 0;
+	let allowed = false, asked = '', wanted = true, seen = -1e9, mine = 0, mineAt = 0, trouble = '';
+	const people = new Map();                                   // number in the room -> {mouth, place, gain, e}
+	const now = () => performance.now();
+	const HOW = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } };
+	try { navigator.permissions.query({ name: 'microphone' }).then(p => { allowed = p.state === 'granted'; p.onchange = () => { allowed = p.state === 'granted'; mind(); }; }, () => {}); } catch { }
+
+	const sound = () => ready ||= (async () => {
+		ctx = new AudioContext({ sampleRate: RATE, latencyHint: 'interactive' });
+		const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+		await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+		out = ctx.createGain(); const lid = ctx.createDynamicsCompressor(); lid.threshold.value = -10; lid.ratio.value = 12;      // ten who shout at once are not ten times as loud
+		out.connect(lid).connect(ctx.destination); V.out = lid; V.ctx = ctx;
+	})().catch(e => { trouble = 'sound: ' + e.message; ready = null; throw e; });
+	const person = id => {
+		if (people.has(id)) return people.get(id);
+		const mouth = new AudioWorkletNode(ctx, 'mouth', { numberOfInputs: 0, outputChannelCount: [1] }), place = new PannerNode(ctx, { panningModel: 'equalpower', rolloffFactor: 0, positionZ: -1 }), gain = ctx.createGain(), p = { mouth, place, gain, e: 0, at: 0 };
+		gain.gain.value = 0;
+		mouth.port.onmessage = ({ data }) => { p.e = data; p.at = now(); };
+		mouth.connect(place).connect(gain).connect(out); people.set(id, p);
+		return p;
+	};
+	const drop = id => { const p = people.get(id); if (!p) return; p.mouth.port.postMessage('end'); p.mouth.disconnect(); p.place.disconnect(); p.gain.disconnect(); people.delete(id); };
+
+	const shut = () => { busy = 0; if (tap) { tap.port.postMessage('end'); tap.disconnect(); tap = null; } if (stream) { for (const t of stream.getTracks()) t.stop(); stream = null; } mine = 0; };
+	const awake = () => now() - seen < 1500;                    // headset off your head: the game stands still, and nobody hears your home
+	async function mind() {                                     // opens and closes the microphone, whatever is right now
+		const should = !!joined && allowed && wanted && awake();
+		if (!should) { if (stream || tap) shut(); return; }
+		if (stream || busy) return;
+		const turn = busy = ++turns;                              // on its way; if anything changes meanwhile, it is not wanted any more
+		try {
+			const s = await navigator.mediaDevices.getUserMedia(HOW);
+			await sound();
+			if (turn !== busy || !joined || !wanted) { for (const t of s.getTracks()) t.stop(); if (turn === busy) busy = 0; return; }
+			stream = s; tap = new AudioWorkletNode(ctx, 'microphone', { numberOfOutputs: 0 });
+			ctx.createMediaStreamSource(s).connect(tap);
+			tap.port.onmessage = ({ data }) => { mine = data.e; mineAt = now(); if (data.b && open && awake() && line.bufferedAmount < 6000) line.send(data.b); };
+			s.getTracks()[0].onended = () => { shut(); };
+			trouble = ''; busy = 0;
+		} catch (e) {
+			trouble = e.name; if (e.name === 'NotAllowedError') allowed = false; if (turn === busy) busy = 0;
+			later = now() + 5000;
+		}
+	}
+	let later = 0;
+	function call() {                                           // the second line, only for voices (server/relay.mjs)
+		const j = joined; if (!j) return;
+		const ws = line = new WebSocket(j.url + '?v=voice&voice=1'); ws.binaryType = 'arraybuffer';
+		ws.onopen = () => ws.send(JSON.stringify({ t: 'voice', pass: j.pass }));
+		ws.onmessage = ({ data }) => {
+			if (ws !== line) return;
+			if (typeof data === 'string') { open = true; return; }
+			const d = new Uint8Array(data); if (!ctx || d.length < 9 || !out) return;
+			person(d[0]).mouth.port.postMessage(d.slice(1)); V.got++;
+		};
+		ws.onclose = e => { if (ws !== line) return; open = false; line = null; if (joined === j && e.code !== 4004) setTimeout(() => { if (joined === j && !line) call(); }, 2000); };
+	}
+	const V = window.beartrapVoice = {
+		source, got: 0,
+		ask() {                                                   // on the start page, before VR: there the browser can show its question
+			asked = 'waits';
+			(navigator.mediaDevices?.getUserMedia(HOW) ?? Promise.reject(new Error('none'))).then(s => { for (const t of s.getTracks()) t.stop(); allowed = true; asked = 'yes'; }, e => { asked = e.name === 'NotAllowedError' ? 'no' : 'none'; trouble = e.name; });
+		},
+		join(url, pass) {
+			V.leave(); joined = { url, pass }; seen = now();
+			sound().then(() => { if (joined) return ctx.resume(); }).catch(() => {});
+			call(); mind();
+		},
+		leave() {
+			joined = null; open = false; const l = line; line = null; l?.close(); shut();
+			for (const id of [...people.keys()]) drop(id);
+			ctx?.suspend();
+		},
+		tick(said) {                                              // from the game, about fifteen times a second: {l: loudness, m: microphone wanted, p: {number: [x, y, z, how loud]}}
+			seen = now();
+			const m = JSON.parse(said); wanted = m.m;
+			if (joined) {
+				if (now() > later) mind();
+				if (ctx?.state === 'suspended') ctx.resume().catch(() => {});
+				if (out) {
+					const t = ctx.currentTime; out.gain.setTargetAtTime(m.l, t, .05);
+					for (const id in m.p) { if (!people.has(+id)) person(+id); const p = people.get(+id), [x, y, z, g] = m.p[id]; p.place.positionX.setTargetAtTime(x, t, .05); p.place.positionY.setTargetAtTime(y, t, .05); p.place.positionZ.setTargetAtTime(z, t, .05); p.gain.gain.setTargetAtTime(g, t, .05); }
+					for (const id of [...people.keys()]) if (!(id in m.p)) drop(id);
+				}
+			}
+			const talk = {}; for (const [id, p] of people) if (p.e && now() - p.at < 400) talk[id] = +p.e.toFixed(3);
+			return JSON.stringify({ allowed, asked, mic: stream && tap ? 'on' : 'off', line: open, mine: now() - mineAt < 400 ? +mine.toFixed(3) : 0, talk, trouble });
+		},
+	};
+	setInterval(() => { if (joined && !awake()) mind(); }, 1000);
+})();
 </script>
 	</head>
 	<body>
@@ -150,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		</div>
 
 		<script type="text/plain" id="game">
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":24552244,"index.wasm":37700666},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":24562332,"index.wasm":37700666},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
