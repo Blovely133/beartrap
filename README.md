@@ -14,6 +14,7 @@ A VR horror game for the Quest browser. Small animals without legs run on their 
 - The side button picks up what lies about, cans and balls and worse. Throw it: it makes a noise where it lands, and the monster goes to look.
 - There is a lot of cartoon blood, in every mode.
 - **Animals:** hold a machine's handle with the side button and pump. Five running machines give the gates power; hold a gate's lever and get out. The side button also opens cages, helps friends up and shuts bear traps.
+- **The meter:** while you do a task a bar in front of you fills up and shows how close you are to done: machines, gates, cages, helping a friend, shutting a trap, shaking yourself out of one. Green means done.
 - **Scorpion in the hunt:** touch an animal twice with a claw and it is down. Pick it up with the side button, carry it to a cage. The trigger puts down a bear trap.
 - **Robot:** its right arm is a wrench. It cannot grab anybody, but swing it hard and it crushes: one blow and an animal is down. The left hand grabs, and holds an animal still for the wrench.
 - **Sock puppet:** the trigger sends out its bugs. They hang on to everybody near it and weigh them down: slow, and hardly able to jump. Got them on you? Shake both hands in the air and they fall off.
