@@ -33,4 +33,4 @@ A VR horror game for the Quest browser. Small animals without legs run on their 
 - The steel door in the hall is for the maker of the game only: the paw next to it knows one single headset.
 - The right stick turns, holding B brings you back to the hall.
 
-This repository holds the finished game as it is served. Made with [Godot Engine](https://godotengine.org/license) (MIT license) and Blender.
+This repository holds the finished game as it is served. Made with [Godot Engine](https://godotengine.org/license) (MIT license) and Blender. All licenses: [licenses.txt](licenses.txt).
