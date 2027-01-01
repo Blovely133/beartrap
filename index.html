@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	box.innerHTML = '<h1>BEARTRAP</h1><div class="say"></div><div class="jaw"><div class="t a"></div><div class="t b"></div><div class="in"><div class="fill"></div></div></div><div class="tip"></div>';
 	status.append(box);
 	const $ = q => box.querySelector(q);
-	const tips = ['Push off with your hands to move.', 'New: voice chat! Type the same code at the computer as your friends, and talk to them.', 'Sit still in the dark and it may walk right past you.', 'Something in your hand? Throw it. The monster goes to look.', 'Everything you own waits in your wardrobe on the left wall.', 'Hold button B and you are back in the hall.'];
+	const tips = ['Push off with your hands to move.', 'New, as the monster: hold somebody in one hand, grab an arm or the head with the other, and PULL.', 'Type the same code at the computer as your friends, and talk to them.', 'Sit still in the dark and it may walk right past you.', 'Something in your hand? Throw it. The monster goes to look.', 'Everything you own waits in your wardrobe on the left wall.', 'Hold button B and you are back in the hall.'];
 	let tip = Math.floor(Math.random() * tips.length), at = -1e9;
 	const draw = now => {
 		if (!box.isConnected) return;                            // the game has begun
@@ -322,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		</div>
 
 		<script type="text/plain" id="game">
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":24562684,"index.wasm":37700666},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":25465552,"index.wasm":37700666},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
