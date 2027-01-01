@@ -218,7 +218,6 @@ document.addEventListener('DOMContentLoaded', () => {
 	status.append(box);
 	const $ = q => box.querySelector(q);
 	const tips = ['Push off with your hands to move.', 'New, as the monster: hold somebody in one hand, grab an arm or the head with the other, and PULL.', 'Type the same code at the computer as your friends, and talk to them.', 'Sit still in the dark and it may walk right past you.', 'Something in your hand? Throw it. The monster goes to look.', 'Everything you own waits in your wardrobe on the left wall.', 'Hold button B and you are back in the hall.'];
-	if (new URLSearchParams(location.search).get('quest') === '1') tips[2] = 'Type the same code at the computer as your friends, and you play among yourselves.';      // no voices there
 	let tip = Math.floor(Math.random() * tips.length), at = -1e9;
 	const draw = now => {
 		if (!box.isConnected) return;                            // the game has begun
@@ -239,7 +238,6 @@ document.addEventListener('DOMContentLoaded', () => {
 // who is muted. The microphone is only open while you are in a private room, have not switched it off and really see the game; otherwise it is closed, not just quiet.
 // Sound travels in pieces of .04 s, 16000 numbers a second squeezed to four bits each (IMA ADPCM): [count][start, 2 bytes][step][320 bytes]. No codec of the browser is needed.
 (() => {
-	if (new URLSearchParams(location.search).get('quest') === '1') return;      // the version in the store has no voices: no microphone, nobody to hear (scripts/voice.gd: quiet)
 	const RATE = 16000;
 	const inside = () => {                                      // runs beside the page, where sound is made
 		const LONG = 640, STEP = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767];
@@ -424,7 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		</div>
 
 		<script type="text/plain" id="game">
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":25467904,"index.wasm":37700666},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":25467488,"index.wasm":37700666},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG.canvas = document.getElementById('canvas');      // the page may have others: see web/early.js
 const engine = new Engine(GODOT_CONFIG);
