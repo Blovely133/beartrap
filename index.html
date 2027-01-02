@@ -95,8 +95,8 @@ body {
 <meta name="description" content="Run on your hands from a giant scorpion, or be the monster yourself. Only for VR."><style>body{background:#171f1f!important}</style>
 	<link rel="manifest" href="manifest.webmanifest">
 <script>
-// Voices for the private rooms: from the microphone to the server and from there to your ears. The game (scripts/voice.gd) says when, where everybody stands and
-// who is muted. The microphone is only open while you are in a private room, have not switched it off and really see the game; otherwise it is closed, not just quiet.
+// Voices: from the microphone to the server and from there to your ears. The game (scripts/voice.gd) says when, where everybody stands and
+// who is muted. The microphone is only open while you are in VR, in a room with a line, have not switched it off and really see the game; otherwise it is closed, not just quiet.
 // Sound travels in pieces of .04 s, 16000 numbers a second squeezed to four bits each (IMA ADPCM): [count][start, 2 bytes][step][320 bytes]. No codec of the browser is needed.
 (() => {
 	const RATE = 16000;
@@ -182,7 +182,7 @@ body {
 		asked = 'waits';
 		return (navigator.mediaDevices?.getUserMedia(HOW) ?? Promise.reject(new Error('none'))).then(s => { for (const t of s.getTracks()) t.stop(); allowed = true; asked = 'yes'; mind(); }, e => { asked = e.name === 'NotAllowedError' ? 'no' : 'none'; });
 	};
-	// It comes once, while the game is loading. Whoever has said yes never sees it again, and their microphone is on by itself in every private room. web/early.js waits
+	// It comes once, while the game is loading. Whoever has said yes never sees it again, and their microphone is on by itself in every room. web/early.js waits
 	// with VR until there is an answer, because nobody can answer in there, but not for ever.
 	const first = (async () => {
 		if (!/OculusBrowser|; Quest |PicoBrowser|Wolvic/.test(navigator.userAgent)) return;      // not a headset: there is no game here
@@ -398,7 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	box.innerHTML = '<h1>BEARTRAP</h1><div class="say"></div><div class="jaw"><div class="t a"></div><div class="t b"></div><div class="in"><div class="fill"></div></div></div><div class="tip"></div>';
 	status.append(box);
 	const $ = q => box.querySelector(q);
-	const tips = ['Push off with your hands to move.', 'New, as the monster: hold somebody in one hand, grab an arm or the head with the other, and PULL.', 'Type the same code at the computer as your friends, and talk to them.', 'Sit still in the dark and it may walk right past you.', 'Something in your hand? Throw it. The monster goes to look.', 'Everything you own waits in your wardrobe on the left wall.', 'Hold button B and you are back in the hall.'];
+	const tips = ['Push off with your hands to move.', 'New, as the monster: hold somebody in one hand, grab an arm or the head with the other, and PULL.', 'Just talk: everybody in the hall hears you. Press in the left stick, and the microphone is off.', 'Sit still in the dark and it may walk right past you.', 'Something in your hand? Throw it. The monster goes to look.', 'Everything you own waits in your wardrobe on the left wall.', 'Hold button B and you are back in the hall.'];
 	let tip = Math.floor(Math.random() * tips.length), at = -1e9;
 	const draw = now => {
 		if (!box.isConnected) return;                            // the game has begun
@@ -406,7 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		$('.fill').style.transform = 'scaleX(' + part + ')';
 		$('.a').style.transform = 'translateY(' + -26 * (1 - part) + 'px)';
 		$('.b').style.transform = 'translateY(' + 26 * (1 - part) + 'px)';
-		const said = window.beartrapVoice?.asking ? 'MAY YOUR FRIENDS HEAR YOU? CHOOSE "ALLOW".' : part < 1 ? 'LOADING  ' + Math.floor(part * 100) + ' %' : 'OPENING THE HALL ...';
+		const said = window.beartrapVoice?.asking ? 'MAY THE OTHERS HEAR YOU? CHOOSE "ALLOW".' : part < 1 ? 'LOADING  ' + Math.floor(part * 100) + ' %' : 'OPENING THE HALL ...';
 		if ($('.say').textContent !== said) $('.say').textContent = said;
 		if (now - at > 5000) { at = now; tip = (tip + 1) % tips.length; $('.tip').textContent = tips[tip]; }
 		requestAnimationFrame(draw);
@@ -431,7 +431,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		</div>
 
 		<script type="text/plain" id="game">
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":25466880,"index.wasm":37700666},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":25467008,"index.wasm":37700666},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG.canvas = document.getElementById('canvas');      // the page may have others: see web/early.js
 const engine = new Engine(GODOT_CONFIG);
